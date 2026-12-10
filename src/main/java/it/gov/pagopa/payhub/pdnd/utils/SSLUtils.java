@@ -25,7 +25,7 @@ public class SSLUtils {
                     .setSslContext(sslContext)
                     .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
                     .setTlsVersions(TLS.V_1_2, TLS.V_1_3)
-                    .build();
+                    .buildAsync();
 
             return HttpUtils.buildPooledConnection(httpClientConfig, tlsSocketStrategy);
         } catch (NoSuchAlgorithmException | KeyManagementException | KeyStoreException e) {
