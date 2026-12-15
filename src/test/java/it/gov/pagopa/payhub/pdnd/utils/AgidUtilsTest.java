@@ -8,7 +8,7 @@ import it.gov.pagopa.payhub.pdnd.config.pdnd.PdndServiceIntegratedConfig;
 import it.gov.pagopa.payhub.pdnd.connector.pdnd.config.PdndApiClientConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.json.JsonAssert;
+import org.springframework.test.json.JsonComparator;
 import org.springframework.test.json.JsonCompareMode;
 
 import java.util.List;
@@ -54,7 +54,7 @@ public class AgidUtilsTest {
 
         // Then
         DecodedJWT decoded = JWT.decode(token);
-        JsonAssert.comparator(JsonCompareMode.STRICT).assertIsMatch(
+        JsonComparator.of(JsonCompareMode.STRICT).assertIsMatch(
                 Map.of(
                         RegisteredClaims.JWT_ID, decoded.getClaim(RegisteredClaims.JWT_ID),
                         RegisteredClaims.SUBJECT, pdndServiceIntegratedConfig.getClientId(),
@@ -80,7 +80,7 @@ public class AgidUtilsTest {
 
         // Then
         DecodedJWT decoded = JWT.decode(token);
-        JsonAssert.comparator(JsonCompareMode.STRICT).assertIsMatch(
+        JsonComparator.of(JsonCompareMode.STRICT).assertIsMatch(
                 Map.of(
                         RegisteredClaims.JWT_ID, decoded.getClaim(RegisteredClaims.JWT_ID),
                         RegisteredClaims.ISSUER, pdndServiceIntegratedConfig.getClientId(),
@@ -110,7 +110,7 @@ public class AgidUtilsTest {
 
         // Then
         DecodedJWT decoded = JWT.decode(token);
-        JsonAssert.comparator(JsonCompareMode.STRICT).assertIsMatch(
+        JsonComparator.of(JsonCompareMode.STRICT).assertIsMatch(
                 Map.of(
                         RegisteredClaims.JWT_ID, decoded.getClaim(RegisteredClaims.JWT_ID),
                         RegisteredClaims.SUBJECT, pdndServiceIntegratedConfig.getClientId(),
