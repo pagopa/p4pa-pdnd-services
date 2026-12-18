@@ -9,9 +9,8 @@ import it.gov.pagopa.payhub.pdnd.dto.PdndAuthData;
 import it.gov.pagopa.payhub.pdnd.utils.SSLUtils;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Slf4j
 @Service
@@ -24,7 +23,7 @@ public abstract class BaseAnprServiceApisHolder <T> {
     protected BaseAnprServiceApisHolder(
             PdndApiClientConfig.PdndConfig pdndConfig,
             AnprApiClientConfig clientConfig,
-            RestTemplateBuilder restTemplateBuilder,
+            RestClient.Builder restClientBuilder,
             HttpClientConfig httpClientConfig,
             PdndServiceIntegratedStaticConfig pdndServiceIntegratedStaticConfig,
             HttpClientErrorJsonBodyHandler<?> errorHandler

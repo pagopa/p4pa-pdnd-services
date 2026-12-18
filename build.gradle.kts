@@ -282,7 +282,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
             "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
         )
     )
-    library.set("resttemplate")
+    library.set("restclient")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateAnprApiC030") {
@@ -315,7 +315,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
             "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
         )
     )
-    library.set("resttemplate")
+    library.set("restclient")
 }
 
 tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openApiGenerateAnprApiC003") {
@@ -348,7 +348,7 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
             "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
         )
     )
-    library.set("resttemplate")
+    library.set("restclient")
 }
 
 
@@ -382,5 +382,5 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ope
             "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
         )
     )
-    library.set("resttemplate")
+    library.set("restclient")
 }

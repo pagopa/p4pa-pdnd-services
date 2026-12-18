@@ -38,9 +38,9 @@ class PdndApisHolderTest extends BaseApiHolderTest {
                 .baseUrl("http://example.com")
                 .maxAttempts(3)
                 .build();
-        apisHolder = new PdndApisHolder(apiClientConfig, restTemplateBuilderMock, new JsonConfig().objectMapperJackson3());
+        apisHolder = new PdndApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-        verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getAuthApi());
+        verifyApplicationNameConfiguration(apisHolder.getAuthApi());
     }
 
     @AfterEach

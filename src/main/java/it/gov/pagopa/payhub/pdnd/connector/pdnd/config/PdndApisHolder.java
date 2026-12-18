@@ -6,9 +6,8 @@ import it.gov.pagopa.pdnd.client.generated.AuthApi;
 import it.gov.pagopa.pdnd.dto.generated.ProblemDTO;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @Getter
@@ -20,7 +19,7 @@ public class PdndApisHolder {
 
     public PdndApisHolder(
             PdndApiClientConfig clientConfig,
-            RestTemplateBuilder restTemplateBuilder,
+            RestClient.Builder restClientBuilder,
             JsonMapper jsonMapper
     ) {
         RestTemplate restTemplate = restTemplateBuilder.build();

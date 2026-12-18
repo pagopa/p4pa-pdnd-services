@@ -3,16 +3,10 @@ package it.gov.pagopa.payhub.pdnd.connector.organization.config;
 import it.gov.pagopa.payhub.pdnd.config.json.JsonConfig;
 import it.gov.pagopa.payhub.pdnd.connector.BaseApiHolderTest;
 import it.gov.pagopa.pu.organization.dto.generated.PdndServiceType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import static org.mockito.Mockito.when;
 
@@ -34,9 +28,9 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
                 .baseUrl("http://example.com")
                 .maxAttempts(3)
                 .build();
-        apisHolder = new OrganizationApisHolder(apiClientConfig, restTemplateBuilderMock, new JsonConfig().objectMapperJackson3());
+        apisHolder = new OrganizationApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-        verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getPdndClientApi(null));
+        verifyApplicationNameConfiguration(apisHolder.getPdndClientApi(null));
     }
 
     @AfterEach

@@ -9,16 +9,10 @@ import it.gov.pagopa.payhub.pdnd.config.rest.HttpsClientConfig;
 import it.gov.pagopa.payhub.pdnd.connector.BasePdndServiceIntegratedApiHolderTest;
 import it.gov.pagopa.payhub.pdnd.connector.pdnd.config.PdndApiClientConfig;
 import it.gov.pagopa.payhub.pdnd.dto.PdndAuthData;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.io.IOException;
 
@@ -62,9 +56,9 @@ class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
         when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
         when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
 
-        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiClientConfig, restTemplateBuilderMock, httpClientConfig, new JsonConfig().objectMapperJackson3());
+        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiclientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
 
-        verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
+        verifyApplicationNameConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
     }
 
     @AfterEach

@@ -27,7 +27,7 @@ public class AnprC003ApisHolder extends BaseAnprServiceApisHolder<ApiClient> {
     public AnprC003ApisHolder(
             PdndApiClientConfig pdndApiClientConfig,
             AnprApiClientConfig clientConfig,
-            RestTemplateBuilder restTemplateBuilder,
+            RestClient.Builder restClientBuilder,
             HttpClientConfig defaultHttpClientConfig,
             JsonMapper jsonMapper
     ) {
