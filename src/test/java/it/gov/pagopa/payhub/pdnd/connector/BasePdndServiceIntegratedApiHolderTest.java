@@ -55,7 +55,7 @@ public abstract class BasePdndServiceIntegratedApiHolderTest {
     @Mock
     protected Void voidMock;
 
-    protected void verifyHttpClientErrorJsonBodyHandlerConfiguration(Object api) {
+    protected void verifyApplicationNameConfiguration(Object api) {
         @SuppressWarnings("rawtypes")
         ArgumentCaptor<HttpClientErrorJsonBodyHandler> captor = ArgumentCaptor.forClass(HttpClientErrorJsonBodyHandler.class);
         verify(restTemplateMock)

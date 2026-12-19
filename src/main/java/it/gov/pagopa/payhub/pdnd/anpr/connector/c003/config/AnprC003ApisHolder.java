@@ -9,16 +9,13 @@ import it.gov.pagopa.payhub.pdnd.config.rest.HttpClientConfig;
 import it.gov.pagopa.payhub.pdnd.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.payhub.pdnd.connector.pdnd.config.PdndApiClientConfig;
 import it.gov.pagopa.payhub.pdnd.dto.PdndAuthData;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.stream.Collectors;
 
-@Slf4j
 @Service
 public class AnprC003ApisHolder extends BaseAnprServiceApisHolder<ApiClient> {
 
@@ -27,15 +24,15 @@ public class AnprC003ApisHolder extends BaseAnprServiceApisHolder<ApiClient> {
     public AnprC003ApisHolder(
             PdndApiClientConfig pdndApiClientConfig,
             AnprApiClientConfig clientConfig,
-            RestTemplateBuilder restTemplateBuilder,
+            RestClient.Builder restClientBuilder,
             HttpClientConfig defaultHttpClientConfig,
             JsonMapper jsonMapper
     ) {
         super(
                 pdndApiClientConfig.getConfig(), clientConfig,
-                restTemplateBuilder,
+                restClientBuilder,
                 defaultHttpClientConfig, clientConfig.getServices().getC003(),
-                new HttpClientErrorJsonBodyHandler<>(jsonMapper, "ANPR-C003", clientConfig.isPrintBodyWhenError(),
+                new HttpClientErrorJsonBodyHandler<>(jsonMapper, "ANPR-C003",
                         RispostaKO.class, null,
                         r -> CollectionUtils.isEmpty(r.getListaErrori())
                         ? "UNKNOWN ERROR"
@@ -50,23 +47,13 @@ public class AnprC003ApisHolder extends BaseAnprServiceApisHolder<ApiClient> {
 
 //region Configure openApiGenerator ApiClient
     @Override
-    protected ApiClient buildApiClient(RestTemplate restTemplate) {
-        return new ApiClient(restTemplate);
+    protected ApiClient buildApiClient(RestClient restClient) {
+        return new ApiClient(restClient);
     }
 
     @Override
     protected void setApiClientBasePath(ApiClient apiClient, String basePath) {
         apiClient.setBasePath(basePath);
-    }
-
-    @Override
-    protected void setApiClientMaxAttemptsForRetry(ApiClient apiClient, int maxAttemptsForRetry) {
-        apiClient.setMaxAttemptsForRetry(maxAttemptsForRetry);
-    }
-
-    @Override
-    protected void setApiClientWaitTimeMillis(ApiClient apiClient, long waitTimeMillis) {
-        apiClient.setWaitTimeMillis(waitTimeMillis);
     }
 //endregion
 
