@@ -8,11 +8,9 @@ import it.gov.pagopa.payhub.pdnd.connector.pdnd.config.PdndApiClientConfig;
 import it.gov.pagopa.payhub.pdnd.dto.PdndAuthData;
 import it.gov.pagopa.payhub.pdnd.utils.SSLUtils;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
-@Slf4j
 @Service
 public abstract class BaseAnprServiceApisHolder <T> {
 
@@ -28,25 +26,22 @@ public abstract class BaseAnprServiceApisHolder <T> {
             PdndServiceIntegratedStaticConfig pdndServiceIntegratedStaticConfig,
             HttpClientErrorJsonBodyHandler<?> errorHandler
     ) {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        restTemplate.getInterceptors().add(new PdndServiceIntegratedAuthConfigurer(pdndConfig, pdndAuthDataHolder::get));
+        restClientBuilder
+                .requestInterceptors(interceptors -> interceptors.add(new PdndServiceIntegratedAuthConfigurer(pdndConfig, pdndAuthDataHolder::get)));
 
         if(clientConfig.getHttps().isTrustAll()){
-            restTemplate.setRequestFactory(SSLUtils.buildTrustAllSSL(httpClientConfig).build());
+            restClientBuilder.requestFactory(SSLUtils.buildTrustAllSSL(httpClientConfig).build());
         }
-        restTemplate.setErrorHandler(errorHandler);
 
-        this.apiClient = buildApiClient(restTemplate);
+        RestClient restClient = clientConfig.buildRestClient(restClientBuilder, errorHandler);
+
+        this.apiClient = buildApiClient(restClient);
         setApiClientBasePath(apiClient, clientConfig.getBaseUrl() + pdndServiceIntegratedStaticConfig.getBasePath());
-        setApiClientMaxAttemptsForRetry(apiClient, Math.max(1, clientConfig.getMaxAttempts()));
-        setApiClientWaitTimeMillis(apiClient, clientConfig.getWaitTimeMillis());
     }
 
     // Configure openApiGenerator ApiClient
-    protected abstract T buildApiClient(RestTemplate restTemplate);
+    protected abstract T buildApiClient(RestClient restClient);
     protected abstract void setApiClientBasePath(T apiClient, String basePath);
-    protected abstract void setApiClientMaxAttemptsForRetry(T apiClient, int maxAttemptsForRetry);
-    protected abstract void setApiClientWaitTimeMillis(T apiClient, long waitTimeMillis);
 
     @PreDestroy
     public void unload() {
