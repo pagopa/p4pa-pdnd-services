@@ -14,28 +14,27 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
-
 import static org.mockito.Mockito.mock;
+
 @ExtendWith(MockitoExtension.class)
 class AnprC003ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
-    private final PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
+    private final static PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
             .config(PdndApiClientConfig.PdndConfig.builder()
                     .authExpirationMinutes(100L)
                     .audience("PDNDAUDIENCE")
                     .build())
             .maxAttempts(3)
+            .printBodyWhenError(true)
             .build();
     private final AnprApiClientConfig anprApiClientConfig = AnprApiClientConfig.builder()
             .baseUrl("http://example.com")
             .maxAttempts(3)
-            .https(HttpsClientConfig.builder()
-                    .trustAll(true)
-                    .build())
+            .printBodyWhenError(true)
+            .https(new HttpsClientConfig())
             .services(AnprApiClientConfig.AnprServicesConfig.builder()
                     .c003(PdndServiceIntegratedStaticConfig.builder()
-                            .basePath("anprC003BasePath")
+                            .basePath("/anprC003BasePath")
                             .audience("anprC003Audience")
                             .build())
                     .build())
@@ -47,43 +46,38 @@ class AnprC003ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
     private AnprC003ApisHolder apisHolder;
 
-    @BeforeEach
-    void init() {        when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
-        Mockito.doNothing()
-                .when(restTemplateMock)
-                .setRequestFactory(Mockito.any());
+    protected AnprC003ApisHolderTest() {
+        super(pdndApiClientConfig);
+    }
 
-        apisHolder = new AnprC003ApisHolder(pdndApiClientConfig, anprApiclientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
+    @BeforeEach
+    void init() {
+        apisHolder = new AnprC003ApisHolder(pdndApiClientConfig, anprApiClientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
 
         verifyApplicationNameConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
     }
 
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-                restTemplateBuilderMock,
-                restTemplateMock,
-                jwsSignerMock
-        );
-    }
-
     @Test
     void testRetryConfiguration() {
-        assertRetry(
-                anprApiClientConfig,
+        assertRetryPdndServiceIntegrated(anprApiClientConfig,
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
-                        .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {}
+                        .e002(new RichiestaE002())
         );
     }
 
     @Test
-    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException, IOException, IllegalAccessException {
-        assertAuthenticationShouldBeSetInThreadSafeMode(
-                pdndApiClientConfig.getConfig(),
+    void testClientErrorHandling() {
+        assertClientErrorTranscodedWithoutRetryPdndServiceIntegrated(
+                pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
+                        .e002(new RichiestaE002())
+        );
+    }
+
+    @Test
+    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
+        assertAuthenticationShouldBeSetInThreadSafeModePdndServiceIntegrated(
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
                         .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {},
                 apisHolder::unload);
     }
 

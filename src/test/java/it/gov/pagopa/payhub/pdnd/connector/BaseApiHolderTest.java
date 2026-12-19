@@ -4,6 +4,7 @@ import it.gov.pagopa.payhub.pdnd.config.rest.ApiClientConfig;
 import it.gov.pagopa.payhub.pdnd.config.rest.BodyPrinterWhenErrorInterceptor;
 import it.gov.pagopa.payhub.pdnd.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.payhub.pdnd.exception.common.RestInvokeNotFoundException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -13,6 +14,7 @@ import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.client.response.MockRestResponseCreators;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
@@ -37,6 +39,14 @@ public abstract class BaseApiHolderTest {
 
   protected final RestClient.Builder restClientBuilder = Mockito.spy(RestClient.builder());
   protected final MockRestServiceServer server = MockRestServiceServer.bindTo(restClientBuilder).ignoreExpectOrder(true).build();
+  protected int expectedRequestInterceptorCounts = 1;
+
+  @AfterEach
+  void clear() {
+    server.verify();
+    server.reset();
+    Mockito.reset(restClientBuilder);
+  }
 
   /**
    * To assert that the applicationName provided to {@link BodyPrinterWhenErrorInterceptor} and {@link HttpClientErrorJsonBodyHandler} matches the package of the connector.
@@ -49,9 +59,9 @@ public abstract class BaseApiHolderTest {
     HttpClientErrorJsonBodyHandler<?> errorHandler = handlerCaptor.getValue();
 
     ArgumentCaptor<Consumer<List<ClientHttpRequestInterceptor>>> interceptorsCaptor = ArgumentCaptor.forClass(Consumer.class);
-    Mockito.verify(restClientBuilder).requestInterceptors(interceptorsCaptor.capture());
+    Mockito.verify(restClientBuilder, Mockito.times(expectedRequestInterceptorCounts)).requestInterceptors(interceptorsCaptor.capture());
     List<ClientHttpRequestInterceptor> interceptors = new ArrayList<>();
-    interceptorsCaptor.getValue().accept(interceptors);
+    interceptorsCaptor.getAllValues().getLast().accept(interceptors);
     BodyPrinterWhenErrorInterceptor bodyPrinter = interceptors.stream()
       .filter(BodyPrinterWhenErrorInterceptor.class::isInstance)
       .map(BodyPrinterWhenErrorInterceptor.class::cast)
@@ -93,10 +103,7 @@ public abstract class BaseApiHolderTest {
       .mapToObj(i -> "accessToken" + i)
       .toList();
 
-    accessTokens.forEach(accessToken -> server
-      .expect(ExpectedCount.once(), anything())
-      .andExpect(header(authHeader, (authType == AUTH_TYPE.BEARER ? "Bearer " : "") + accessToken))
-      .andRespond(MockRestResponseCreators.withNoContent()));
+    configureServerExpectations(authType, authHeader, accessTokens);
 
     try (ExecutorService executorService = Executors.newFixedThreadPool(10)) {
       executorService.invokeAll(accessTokens.stream()
@@ -116,6 +123,13 @@ public abstract class BaseApiHolderTest {
     server.verify();
   }
 
+  protected void configureServerExpectations(AUTH_TYPE authType, String authHeader, List<String> accessTokens) {
+    accessTokens.forEach(accessToken -> server
+      .expect(ExpectedCount.once(), anything())
+      .andExpect(header(authHeader, (authType == AUTH_TYPE.BEARER ? "Bearer " : "") + accessToken))
+      .andRespond(MockRestResponseCreators.withNoContent()));
+  }
+
   /**
    * To assert if the retry mechanism is working as expected. Set a test just once per *ApiHolder class (not for each exposed API)
    */
@@ -128,7 +142,7 @@ public abstract class BaseApiHolderTest {
         server.expect(ExpectedCount.times(apiClientConfig.getMaxAttempts()), anything())
           .andRespond(MockRestResponseCreators.withStatus(httpStatus));
 
-        Assertions.assertThrows(RuntimeException.class, () -> apiInvoke.apply("accessToken"), "Unexpected behavior for status " + httpStatus);
+        Assertions.assertThrows(HttpStatusCodeException.class, () -> apiInvoke.apply("accessToken"), "Unexpected behavior for status " + httpStatus);
         server.verify();
         server.reset();
 
@@ -154,6 +168,5 @@ public abstract class BaseApiHolderTest {
 
     Assertions.assertThrows(RestInvokeNotFoundException.class, () -> apiInvoke.apply("accessToken"));
     server.verify();
-    server.reset();
   }
 }

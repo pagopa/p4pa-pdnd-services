@@ -14,26 +14,27 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
-
 import static org.mockito.Mockito.mock;
+
 @ExtendWith(MockitoExtension.class)
 class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
-    private final PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
+    private final static PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
             .config(PdndApiClientConfig.PdndConfig.builder()
                     .audience("PDNDAUDIENCE")
                     .authExpirationMinutes(100L)
                     .build())
             .maxAttempts(3)
+            .printBodyWhenError(true)
             .build();
     private final AnprApiClientConfig anprApiClientConfig = AnprApiClientConfig.builder()
             .baseUrl("http://example.com")
             .maxAttempts(3)
+            .printBodyWhenError(true)
             .https(new HttpsClientConfig())
             .services(AnprApiClientConfig.AnprServicesConfig.builder()
                     .c030(PdndServiceIntegratedStaticConfig.builder()
-                            .basePath("anprC030BasePath")
+                            .basePath("/anprC030BasePath")
                             .audience("anprC030Audience")
                             .build())
                     .build())
@@ -45,39 +46,38 @@ class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
     private AnprC030ApisHolder apisHolder;
 
-    @BeforeEach
-    void setUp() {        when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
+    protected AnprC030ApisHolderTest() {
+        super(pdndApiClientConfig);
+    }
 
-        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiclientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
+    @BeforeEach
+    void setUp() {
+        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiClientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
 
         verifyApplicationNameConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
     }
 
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-                restTemplateBuilderMock,
-                restTemplateMock,
-                jwsSignerMock
-        );
-    }
-
     @Test
     void testRetryConfiguration() {
-        assertRetry(anprApiClientConfig,
+        assertRetryPdndServiceIntegrated(anprApiClientConfig,
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
-                        .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {}
+                        .e002(new RichiestaE002())
         );
     }
 
     @Test
-    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException, IOException, IllegalAccessException {
-        assertAuthenticationShouldBeSetInThreadSafeMode(
-                pdndApiClientConfig.getConfig(),
+    void testClientErrorHandling() {
+        assertClientErrorTranscodedWithoutRetryPdndServiceIntegrated(
+                pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
+                        .e002(new RichiestaE002())
+        );
+    }
+
+    @Test
+    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
+        assertAuthenticationShouldBeSetInThreadSafeModePdndServiceIntegrated(
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
                         .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {},
                 apisHolder::unload);
     }
 

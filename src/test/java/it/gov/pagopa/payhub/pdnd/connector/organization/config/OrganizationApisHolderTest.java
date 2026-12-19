@@ -19,6 +19,7 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apiClientConfig = OrganizationApiClientConfig.builder()
                 .baseUrl("http://example.com")
                 .maxAttempts(3)
+                .printBodyWhenError(true)
                 .build();
         apisHolder = new OrganizationApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
@@ -29,8 +30,15 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
     void testRetryConfiguration() {
         assertRetry(apiClientConfig,
                 accessToken -> apisHolder.getPdndClientApi(accessToken)
-                        .getUsablePdndClientByOrganizationIdAndPdndServiceType(1L, PdndServiceType.SEND,"subUnitCode"),
-                new ParameterizedTypeReference<>() {}
+                        .getUsablePdndClientByOrganizationIdAndPdndServiceType(1L, PdndServiceType.SEND,"subUnitCode")
+        );
+    }
+
+    @Test
+    void testClientErrorHandling() {
+        assertClientErrorTranscodedWithoutRetry(accessToken ->
+            apisHolder.getPdndClientApi(accessToken)
+                    .getUsablePdndClientByOrganizationIdAndPdndServiceType(1L, PdndServiceType.SEND,"subUnitCode")
         );
     }
 
@@ -39,7 +47,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         assertAuthenticationShouldBeSetInThreadSafeMode(
                 accessToken -> apisHolder.getPdndClientApi(accessToken)
                         .getUsablePdndClientByOrganizationIdAndPdndServiceType(1L, PdndServiceType.SEND,"subUnitCode"),
-                new ParameterizedTypeReference<>() {},
                 apisHolder::unload);
     }
 
@@ -48,7 +55,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         assertAuthenticationShouldBeSetInThreadSafeMode(
                 accessToken -> apisHolder.getPdndServiceSearchControllerApi(accessToken)
                         .crudPdndServicesFindByClientIdAndServiceType("clientId", PdndServiceType.SEND),
-                new ParameterizedTypeReference<>() {},
                 apisHolder::unload);
     }
 }
