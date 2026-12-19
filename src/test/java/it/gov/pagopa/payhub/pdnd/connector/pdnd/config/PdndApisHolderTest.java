@@ -18,22 +18,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class PdndApisHolderTest extends BaseApiHolderTest {
-
-    @Mock
-    private RestTemplateBuilder restTemplateBuilderMock;
 
     private PdndApisHolder apisHolder;
     private PdndApiClientConfig apiClientConfig;
 
     @BeforeEach
     void setUp() {
-        when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-        when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-
         apiClientConfig = PdndApiClientConfig.builder()
                 .baseUrl("http://example.com")
                 .maxAttempts(3)
@@ -41,14 +33,6 @@ class PdndApisHolderTest extends BaseApiHolderTest {
         apisHolder = new PdndApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
         verifyApplicationNameConfiguration(apisHolder.getAuthApi());
-    }
-
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-                restTemplateBuilderMock,
-                restTemplateMock
-        );
     }
 
     @Test

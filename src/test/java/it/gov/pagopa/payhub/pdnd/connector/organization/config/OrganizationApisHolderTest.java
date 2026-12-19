@@ -8,22 +8,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class OrganizationApisHolderTest extends BaseApiHolderTest {
-
-    @Mock
-    private RestTemplateBuilder restTemplateBuilderMock;
 
     private OrganizationApisHolder apisHolder;
     private OrganizationApiClientConfig apiClientConfig;
 
     @BeforeEach
     void setUp() {
-        when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-        when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-
         apiClientConfig = OrganizationApiClientConfig.builder()
                 .baseUrl("http://example.com")
                 .maxAttempts(3)
@@ -31,14 +23,6 @@ class OrganizationApisHolderTest extends BaseApiHolderTest {
         apisHolder = new OrganizationApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
         verifyApplicationNameConfiguration(apisHolder.getPdndClientApi(null));
-    }
-
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-                restTemplateBuilderMock,
-                restTemplateMock
-        );
     }
 
     @Test

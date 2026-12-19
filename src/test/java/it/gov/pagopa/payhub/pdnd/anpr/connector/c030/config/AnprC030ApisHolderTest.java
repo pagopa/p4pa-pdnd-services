@@ -17,13 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.IOException;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
-
-    @Mock
-    private RestTemplateBuilder restTemplateBuilderMock;
 
     private final PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
             .config(PdndApiClientConfig.PdndConfig.builder()
@@ -51,10 +46,7 @@ class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
     private AnprC030ApisHolder apisHolder;
 
     @BeforeEach
-    void setUp() {
-        when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-        when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-        when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
+    void setUp() {        when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
 
         apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiclientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
 
