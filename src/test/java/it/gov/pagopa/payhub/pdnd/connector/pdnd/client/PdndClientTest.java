@@ -10,8 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.web.client.RestClient;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
@@ -24,7 +24,7 @@ import org.wiremock.spring.InjectWireMock;
 class PdndClientTest {
 
   @Autowired
-  private RestTemplateBuilder restTemplateBuilder;
+  private RestClient.Builder restClientBuilder;
 
   @InjectWireMock(value = "pdnd")
   private WireMockServer wireMockServer;
@@ -36,7 +36,7 @@ class PdndClientTest {
     PdndApiClientConfig clientConfig = PdndApiClientConfig.builder()
             .baseUrl(wireMockServer.baseUrl())
             .build();
-    pdndClient = new PdndClient(new PdndApisHolder(clientConfig, restTemplateBuilder, new JsonConfig().objectMapperJackson3()));
+    pdndClient = new PdndClient(new PdndApisHolder(clientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3()));
   }
 
   @Test
