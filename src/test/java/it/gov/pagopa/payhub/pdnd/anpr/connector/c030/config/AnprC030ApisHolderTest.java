@@ -9,42 +9,32 @@ import it.gov.pagopa.payhub.pdnd.config.rest.HttpsClientConfig;
 import it.gov.pagopa.payhub.pdnd.connector.BasePdndServiceIntegratedApiHolderTest;
 import it.gov.pagopa.payhub.pdnd.connector.pdnd.config.PdndApiClientConfig;
 import it.gov.pagopa.payhub.pdnd.dto.PdndAuthData;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
-
-import java.io.IOException;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
-    @Mock
-    private RestTemplateBuilder restTemplateBuilderMock;
-
-    private final PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
+    private final static PdndApiClientConfig pdndApiClientConfig = PdndApiClientConfig.builder()
             .config(PdndApiClientConfig.PdndConfig.builder()
                     .audience("PDNDAUDIENCE")
                     .authExpirationMinutes(100L)
                     .build())
             .maxAttempts(3)
+            .printBodyWhenError(true)
             .build();
     private final AnprApiClientConfig anprApiClientConfig = AnprApiClientConfig.builder()
             .baseUrl("http://example.com")
             .maxAttempts(3)
+            .printBodyWhenError(true)
             .https(new HttpsClientConfig())
             .services(AnprApiClientConfig.AnprServicesConfig.builder()
                     .c030(PdndServiceIntegratedStaticConfig.builder()
-                            .basePath("anprC030BasePath")
+                            .basePath("/anprC030BasePath")
                             .audience("anprC030Audience")
                             .build())
                     .build())
@@ -56,42 +46,38 @@ class AnprC030ApisHolderTest extends BasePdndServiceIntegratedApiHolderTest {
 
     private AnprC030ApisHolder apisHolder;
 
-    @BeforeEach
-    void setUp() {
-        when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
-        when(restTemplateMock.getUriTemplateHandler()).thenReturn(new DefaultUriBuilderFactory());
-        when(restTemplateMock.getInterceptors()).thenReturn(interceptors);
-
-        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiClientConfig, restTemplateBuilderMock, httpClientConfig, new JsonConfig().objectMapperJackson3());
-
-        verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
+    protected AnprC030ApisHolderTest() {
+        super(pdndApiClientConfig);
     }
 
-    @AfterEach
-    void verifyNoMoreInteractions() {
-        Mockito.verifyNoMoreInteractions(
-                restTemplateBuilderMock,
-                restTemplateMock,
-                jwsSignerMock
-        );
+    @BeforeEach
+    void setUp() {
+        apisHolder = new AnprC030ApisHolder(pdndApiClientConfig, anprApiClientConfig, restClientBuilder, httpClientConfig, new JsonConfig().objectMapperJackson3());
+
+        verifyApplicationNameConfiguration(apisHolder.getE002ServiceApi(mock(PdndAuthData.class)));
     }
 
     @Test
     void testRetryConfiguration() {
-        assertRetry(anprApiClientConfig,
+        assertRetryPdndServiceIntegrated(anprApiClientConfig,
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
-                        .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {}
+                        .e002(new RichiestaE002())
         );
     }
 
     @Test
-    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException, IOException, IllegalAccessException {
-        assertAuthenticationShouldBeSetInThreadSafeMode(
-                pdndApiClientConfig.getConfig(),
+    void testClientErrorHandling() {
+        assertClientErrorTranscodedWithoutRetryPdndServiceIntegrated(
+                pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
+                        .e002(new RichiestaE002())
+        );
+    }
+
+    @Test
+    void whenGetE002ServiceApiThenAuthenticationShouldBeSetInThreadSafeMode() throws InterruptedException {
+        assertAuthenticationShouldBeSetInThreadSafeModePdndServiceIntegrated(
                 pdndAuthData -> apisHolder.getE002ServiceApi(pdndAuthData)
                         .e002(new RichiestaE002()),
-                new ParameterizedTypeReference<>() {},
                 apisHolder::unload);
     }
 

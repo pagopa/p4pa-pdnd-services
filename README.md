@@ -122,37 +122,31 @@ See [application.yml](src/main/resources/application.yml) for each configurable 
 | PDND_SERVICE_ANPR_C003_BASE_PATH   | C003 ANPR service path                                                                                                      | /C003-servizioVerificaDichGeneralita/v1        |
 | PDND_SERVICE_ANPR_C030_BASE_PATH   | C030 ANPR service path                                                                                                      | /C030-servizioAccertamentoIdUnicoNazionale/v1/ |
 
+##### 🌀 KAFKA
+| ENV                                 | DESCRIPTION                                                        | DEFAULT  |
+|-------------------------------------|--------------------------------------------------------------------|----------|
+| KAFKA_BINDER_BROKER                 | Comma separated list of brokers to which the Kafka binder connects |          |
+| KAFKA_CONFIG_METADATA_CLUSTER_CHECK_ENABLED | To enable connectio metadata validation request toward broker      | false    |
+| KAFKA_CONFIG_SASL_MECHANISM         | SASL mechanism                                                     | PLAIN    |
+| KAFKA_CONFIG_SECURITY_PROTOCOL      | Security protocol                                                  | SASL_SSL |
+
+###### 📤 KAFKA PRODUCERS
+| ENV                                   | DESCRIPTION                                       | DEFAULT |
+|---------------------------------------|---------------------------------------------------|---------|
+| KAFKA_AUDIT_TOPIC                     | Topic where to publish audit event                |         |
+| KAFKA_AUDIT_PRODUCER_SASL_JAAS_CONFIG | JAAS Config string used to perform authentication |         |
+| KAFKA_AUDIT_RETRIES                   | Max retries                                       | 180000  |
+| KAFKA_AUDIT_REQUEST_TIMEOUT_MS        | Request timeout (milliseconds)                    | 60000   |
+
 #### 💼 Business logic
 | ENV                               | DESCRIPTION                                                                             | DEFAULT                         |
 |-----------------------------------|-----------------------------------------------------------------------------------------|---------------------------------|
-| PDND_SERVICE_CLIENTID             | Default clientId                                                                        | clientId                        |
-| PDND_SERVICE_KID                  | Default kid related to the default client                                               | kid                             |
-| PDND_SERVICE_PRIVATEKEY           | Default private key related to the default client used to sign JWTs                     |                                 |
-| PDND_SERVICE_PUBLICKEY            | Default public key related to the default client used to sign JWTs                      |                                 |
+| ENABLE_KAFKA_AUDIT_APPENDER | If true, it will send audit data towards kafka topic ($KAFKA_AUDIT_TOPIC). | true |
 | ENV                               | Value set for the claim `userLocation` of the `Agid-JWT-TrackingEvidence` JWT           | dev                             |
 | PDND_AUTH_USERID                  | Value set for the claim `userID` of the `Agid-JWT-TrackingEvidence` JWT                 | pdnd-user                       |
 | PDND_AUTH_EXPIRATION_MINUTES      | Life time of the JWT created during the PDND exchange protocol (minutes)                | 10                              |
-| PDND_SERVICE_ANPR_CLIENTID        | Default ANPR clientId                                                                   | ${PDND_SERVICE_CLIENTID}        |
-| PDND_SERVICE_ANPR_KID             | Default ANPR kid related to the default ANPR client                                     | ${PDND_SERVICE_KID}             |
-| PDND_SERVICE_ANPR_PRIVATEKEY      | Default ANPR private key related to the default ANPR client used to sign JWTs           | ${PDND_SERVICE_PRIVATEKEY}      |
-| PDND_SERVICE_ANPR_PUBLICKEY       | Default ANPR public key related to the default ANPR client used to sign JWTs            | ${PDND_SERVICE_PUBLICKEY}       |
-| PDND_SERVICE_ANPR_C003_PURPOSE_ID | C003 ANPR service `purposeId`                                                           | c003purposeid                   |
 | PDND_SERVICE_ANPR_C003_AUDIENCE   | C003 ANPR service `audience`                                                            | C003audience                    |
-| PDND_SERVICE_ANPR_C003_CLIENTID   | C003 ANPR service clientId                                                              | ${PDND_SERVICE_ANPR_CLIENTID}   |
-| PDND_SERVICE_ANPR_C003_KID        | C003 ANPR service kid related to the C003 ANPR service client                           | ${PDND_SERVICE_ANPR_KID}        |
-| PDND_SERVICE_ANPR_C003_PRIVATEKEY | C003 ANPR service private key related to the C003 ANPR service client used to sign JWTs | ${PDND_SERVICE_ANPR_PRIVATEKEY} |
-| PDND_SERVICE_ANPR_C003_PUBLICKEY  | C003 ANPR service public key related to the C003 ANPR service client used to sign JWTs  | ${PDND_SERVICE_ANPR_PUBLICKEY}  |
-| PDND_SERVICE_ANPR_C030_PURPOSE_ID | C030 ANPR service `purposeId`                                                           | c030purposeid                   |
 | PDND_SERVICE_ANPR_C030_AUDIENCE   | C030 ANPR service `audience`                                                            | C030audience                    |
-| PDND_SERVICE_ANPR_C030_CLIENTID   | C030 ANPR service clientId                                                              | ${PDND_SERVICE_ANPR_CLIENTID}   |
-| PDND_SERVICE_ANPR_C030_KID        | C030 ANPR service kid related to the C030 ANPR service client                           | ${PDND_SERVICE_ANPR_KID}        |
-| PDND_SERVICE_ANPR_C030_PRIVATEKEY | C030 ANPR service private key related to the C030 ANPR service client used to sign JWTs | ${PDND_SERVICE_ANPR_PRIVATEKEY} |
-| PDND_SERVICE_ANPR_C030_PUBLICKEY  | C030 ANPR service public key related to the C030 ANPR service client used to sign JWTs  | ${PDND_SERVICE_ANPR_PUBLICKEY}  |
-| PDND_SERVICE_SEND_PURPOSE_ID      | SEND service `purposeId`                                                                | purposeid                       |
-| PDND_SERVICE_SEND_CLIENTID        | SEND service clientId                                                                   | ${PDND_SERVICE_CLIENTID}        |
-| PDND_SERVICE_SEND_KID             | SEND service kid related to the SEND service client                                     | ${PDND_SERVICE_KID}             |
-| PDND_SERVICE_SEND_PRIVATEKEY      | SEND service private key related to the SEND service client used to sign JWTs           | ${PDND_SERVICE_PRIVATEKEY}      |
-| PDND_SERVICE_SEND_PUBLICKEY       | SEND service public key related to the SEND service client used to sign JWTs            | ${PDND_SERVICE_PUBLICKEY}       |
 
 #### 🔑 keys
 | ENV                          | DESCRIPTION                                         | DEFAULT |
